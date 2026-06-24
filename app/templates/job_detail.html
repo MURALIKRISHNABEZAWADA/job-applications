@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <a href="/dashboard" class="back-link">&larr; Dashboard</a>
+        <h1>{{ job.title }}</h1>
+        <p>{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %}</p>
+      </div>
+      <div class="actions">
+        {% if job.status.value == "approved_to_apply" %}
+          <a class="button button-secondary" href="{{ job.job_url }}" target="_blank" rel="noreferrer">Open application page</a>
+          <form method="post" action="/jobs/{{ job.id }}/applied">
+            <button type="submit">Mark applied</button>
+          </form>
+        {% else %}
+          <form method="post" action="/jobs/{{ job.id }}/approve">
+            <button type="submit">Approve to apply</button>
+          </form>
+        {% endif %}
+        <form method="post" action="/jobs/{{ job.id }}/reject">
+          <button class="danger" type="submit">Reject</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="detail-grid">
+      <section class="card">
+        <h2>Fit analysis</h2>
+        {% if job.analysis %}
+          <p class="big-score">{{ job.analysis.match_score }}<span>/100</span></p>
+          <h3>Missing skills</h3>
+          <ul>
+            {% for skill in job.analysis.missing_skills %}
+              <li>{{ skill }}</li>
+            {% else %}
+              <li>No major gaps identified.</li>
+            {% endfor %}
+          </ul>
+          <h3>ATS optimization suggestions</h3>
+          <ul>
+            {% for suggestion in job.analysis.ats_suggestions %}
+              <li>{{ suggestion }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">Analysis is pending. Confirm OPENAI_API_KEY and MASTER_RESUME_PATH are configured.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>Recruiter outreach</h2>
+        {% if job.recruiter_email %}
+          <p><strong>Contact:</strong> {{ job.recruiter_name or "Recruiter" }} &lt;{{ job.recruiter_email }}&gt;</p>
+        {% else %}
+          <p class="muted">No recruiter email was found in the posting.</p>
+        {% endif %}
+        {% if job.analysis and job.analysis.recruiter_email_draft %}
+          <pre>{{ job.analysis.recruiter_email_draft }}</pre>
+        {% endif %}
+      </section>
+
+      <section class="card full-width">
+        <div class="section-heading">
+          <h2>Tailored resume</h2>
+          {% if job.analysis %}
+            <a href="/jobs/{{ job.id }}/tailored-resume.txt">Download Markdown</a>
+          {% endif %}
+        </div>
+        {% if job.analysis %}
+          <pre>{{ job.analysis.tailored_resume }}</pre>
+        {% else %}
+          <p class="muted">Pending analysis.</p>
+        {% endif %}
+      </section>
+
+      <section class="card full-width">
+        <h2>Full job description</h2>
+        <pre>{{ job.full_description }}</pre>
+      </section>
+    </main>
+  </body>
+</html>

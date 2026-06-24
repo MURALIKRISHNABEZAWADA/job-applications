@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>AI Job Application Agent</h1>
+        <p>Remote analytics roles collected from configured sources. Applications require human approval.</p>
+      </div>
+      <form method="post" action="/admin/ingest">
+        <button type="submit">Run search now</button>
+      </form>
+    </header>
+
+    <main>
+      <section class="summary">
+        <div><strong>{{ jobs|length }}</strong><span>tracked jobs</span></div>
+        <div><strong>{{ jobs|selectattr("analysis")|list|length }}</strong><span>analyzed</span></div>
+        <div><strong>{{ jobs|selectattr("status.value", "equalto", "approved_to_apply")|list|length }}</strong><span>approved</span></div>
+      </section>
+
+      <section class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Job title</th>
+                <th>Source</th>
+                <th>Posted</th>
+                <th>Match</th>
+                <th>Status</th>
+                <th>Tailored resume</th>
+                <th>Recruiter email</th>
+                <th>Apply</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for job in jobs %}
+              <tr>
+                <td><a href="/jobs/{{ job.id }}">{{ job.company }}</a></td>
+                <td>{{ job.title }}</td>
+                <td>{{ job.source }}</td>
+                <td>{{ job.posted_at.strftime("%Y-%m-%d %H:%M UTC") if job.posted_at else "unknown" }}</td>
+                <td>
+                  {% if job.analysis %}
+                    <span class="score">{{ job.analysis.match_score }}</span>
+                  {% else %}
+                    <span class="muted">pending</span>
+                  {% endif %}
+                </td>
+                <td><span class="status">{{ job.status.value.replace("_", " ") }}</span></td>
+                <td>
+                  {% if job.analysis %}
+                    <a href="/jobs/{{ job.id }}/tailored-resume.txt">Download</a>
+                  {% else %}
+                    <span class="muted">pending</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if job.analysis and job.analysis.recruiter_email_draft %}
+                    <span class="ok">Draft ready</span>
+                  {% elif job.recruiter_email %}
+                    <span class="muted">analysis pending</span>
+                  {% else %}
+                    <span class="muted">no contact</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if job.status.value == "approved_to_apply" %}
+                    <a class="button button-secondary" href="{{ job.job_url }}" target="_blank" rel="noreferrer">Open</a>
+                  {% else %}
+                    <form method="post" action="/jobs/{{ job.id }}/approve">
+                      <button type="submit">Approve</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="9" class="empty">No jobs collected yet. Add credentials/configuration if needed, then run a search.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

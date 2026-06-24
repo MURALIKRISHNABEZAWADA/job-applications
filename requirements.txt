@@ -1,0 +1,12 @@
+apscheduler
+email-validator
+fastapi
+jinja2
+openai
+playwright
+psycopg[binary]
+pydantic
+pydantic-settings
+python-multipart
+sqlalchemy
+uvicorn[standard]
