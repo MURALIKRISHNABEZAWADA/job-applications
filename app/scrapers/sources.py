@@ -225,8 +225,8 @@ class JobRightScraper(BasePlaywrightScraper):
                     card = cards.nth(index)
                     title = await _safe_text(card.locator("[data-testid='job-title'], h2, h3"))
                     company = await _safe_text(card.locator("[data-testid='company-name'], h4, p"))
-                    location = await _safe_text(card.locator("[data-testid='job-location'], text=/Remote/i"))
-                    date_text = await _safe_text(card.locator("time, text=/ago/i"))
+                    location = await _safe_text(card.locator("[data-testid='job-location'], .location"))
+                    date_text = await _safe_text(card.locator("time, [data-testid='job-age'], .date"))
                     href = await _safe_attr(card.locator("a[href*='/jobs/'], a"), "href")
                     job_url = absolute_url(self.base_url, href)
                     if not title or not company or not job_url:
@@ -276,8 +276,8 @@ class CompanyCareerScraper(BasePlaywrightScraper):
                     company = await _safe_text(page.locator("meta[property='og:site_name']"))
                     if not company:
                         company = base_url.split("//")[-1].split("/")[0]
-                    location = await _safe_text(card.locator(".location, [data-testid='job-location'], text=/Remote/i"))
-                    date_text = await _safe_text(card.locator("time, .date, text=/ago/i"))
+                    location = await _safe_text(card.locator(".location, [data-testid='job-location']"))
+                    date_text = await _safe_text(card.locator("time, .date, [data-testid='posted-at']"))
                     href = await _safe_attr(card.locator("a"), "href")
                     job_url = absolute_url(base_url, href)
                     if not title or not job_url:
