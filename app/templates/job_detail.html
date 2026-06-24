@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+  <nav class="back"><a href="/">&larr; Back to dashboard</a></nav>
+
+  <section class="card">
+    <div class="detail-header">
+      <div>
+        <h1>{{ job.title }}</h1>
+        <p class="subtitle">{{ job.company }}{% if job.location %} - {{ job.location }}{% endif %}</p>
+      </div>
+      <div class="actions">
+        {% if job.application_status.value == "pending_review" %}
+          <form method="post" action="/jobs/{{ job.id }}/approve">
+            <button type="submit">Approve application</button>
+          </form>
+        {% elif job.apply_url %}
+          <a class="button" href="/jobs/{{ job.id }}/apply" target="_blank" rel="noopener">Open apply link</a>
+        {% endif %}
+      </div>
+    </div>
+    <dl class="metadata">
+      <div><dt>Source</dt><dd>{{ job.source }}</dd></div>
+      <div><dt>Posted</dt><dd>{{ job.posted_at.strftime("%Y-%m-%d %H:%M UTC") }}</dd></div>
+      <div><dt>Match score</dt><dd>{{ job.match_score if job.match_score is not none else "Pending" }}</dd></div>
+      <div><dt>Status</dt><dd>{{ job.application_status.value.replace("_", " ") }}</dd></div>
+      {% if job.recruiter_email %}
+        <div><dt>Recruiter</dt><dd>{{ job.recruiter_name or "Unknown" }} &lt;{{ job.recruiter_email }}&gt;</dd></div>
+      {% endif %}
+    </dl>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <h2>Missing skills</h2>
+      {% if job.missing_skills %}
+        <ul>{% for skill in job.missing_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+      {% else %}
+        <p class="muted">No missing skills recorded.</p>
+      {% endif %}
+    </article>
+
+    <article class="card">
+      <h2>ATS optimization suggestions</h2>
+      {% if job.ats_suggestions %}
+        <ul>{% for suggestion in job.ats_suggestions %}<li>{{ suggestion }}</li>{% endfor %}</ul>
+      {% else %}
+        <p class="muted">No ATS suggestions recorded.</p>
+      {% endif %}
+    </article>
+  </section>
+
+  <section id="resume" class="card">
+    <h2>Tailored resume</h2>
+    {% if job.tailored_resume %}
+      <pre>{{ job.tailored_resume }}</pre>
+    {% else %}
+      <p class="muted">Resume tailoring has not run yet.</p>
+    {% endif %}
+  </section>
+
+  <section id="email" class="card">
+    <h2>Recruiter email draft</h2>
+    {% if job.recruiter_email_draft %}
+      <pre>{{ job.recruiter_email_draft }}</pre>
+    {% else %}
+      <p class="muted">No recruiter email draft available.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Full job description</h2>
+    {% if job.description %}
+      <pre>{{ job.description }}</pre>
+    {% else %}
+      <p class="muted">Description has not been fetched yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

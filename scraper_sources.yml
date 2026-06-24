@@ -1,0 +1,63 @@
+sources:
+  - name: linkedin
+    enabled: true
+    search_url_template: "https://www.linkedin.com/jobs/search/?keywords=${query}&location=Remote&f_TPR=r259200"
+    list_item_selector: ".jobs-search__results-list li"
+    title_selector: "h3"
+    company_selector: "h4"
+    location_selector: ".job-search-card__location"
+    posted_selector: "time"
+    link_selector: "a.base-card__full-link"
+    description_selector: ".description__text"
+    apply_selector: ".jobs-apply-button a, a.apply-button"
+
+  - name: indeed
+    enabled: true
+    search_url_template: "https://www.indeed.com/jobs?q=${query}&l=Remote&fromage=3"
+    list_item_selector: ".job_seen_beacon, .jobsearch-ResultsList > li"
+    title_selector: "h2 a span, .jobTitle span"
+    company_selector: "[data-testid='company-name'], .companyName"
+    location_selector: "[data-testid='text-location'], .companyLocation"
+    posted_selector: "[data-testid='myJobsStateDate'], .date"
+    link_selector: "h2 a, a.jcs-JobTitle"
+    description_selector: "#jobDescriptionText, .jobsearch-JobComponent-description"
+    apply_selector: "#indeedApplyButton, a[href*='apply']"
+
+  - name: glassdoor
+    enabled: true
+    search_url_template: "https://www.glassdoor.com/Job/remote-${query}-jobs-SRCH_IL.0,6_IS11047_KO7,${query}.htm"
+    list_item_selector: "[data-test='jobListing'], li[class*='JobsList_jobListItem']"
+    title_selector: "[data-test='job-title'], a[class*='JobCard_jobTitle']"
+    company_selector: "[data-test='employer-name'], span[class*='EmployerProfile']"
+    location_selector: "[data-test='emp-location'], div[class*='JobCard_location']"
+    posted_selector: "[data-test='job-age'], div[class*='JobCard_listingAge']"
+    link_selector: "a"
+    description_selector: "[data-test='jobDescriptionContent'], .JobDetails_jobDescription"
+    apply_selector: "a[href*='apply'], button[data-test='applyButton']"
+
+  - name: jobright-ai
+    enabled: true
+    search_url_template: "https://jobright.ai/jobs/recommend?location=Remote&keyword=${query}"
+    list_item_selector: "[data-testid='job-card'], .job-card"
+    title_selector: "[data-testid='job-title'], .job-title"
+    company_selector: "[data-testid='company-name'], .company"
+    location_selector: "[data-testid='job-location'], .location"
+    posted_selector: "[data-testid='posted-date'], .posted-date"
+    link_selector: "a[href*='/jobs/']"
+    description_selector: "[data-testid='job-description'], .job-description"
+    apply_selector: "a[href*='apply']"
+
+company_career_pages:
+  # Add company-specific pages here. Keep enabled=false until selectors are verified.
+  - name: example-company-careers
+    enabled: false
+    search_url_template: "https://example.com/careers?query=${query}&location=remote"
+    list_item_selector: ".job-card"
+    title_selector: ".job-title"
+    company_selector: ".company-name"
+    location_selector: ".job-location"
+    posted_selector: ".posted-date"
+    link_selector: "a.job-link"
+    description_selector: ".job-description"
+    apply_selector: "a.apply"
+    recruiter_selector: ".recruiter"

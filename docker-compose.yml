@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-job_agent}
+      POSTGRES_USER: ${POSTGRES_USER:-job_agent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-job_agent}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-job_agent} -d ${POSTGRES_DB:-job_agent}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://job_agent:job_agent@postgres:5432/job_agent}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      MASTER_RESUME_PATH: ${MASTER_RESUME_PATH:-data/master_resume.md}
+      SCRAPER_CONFIG_PATH: ${SCRAPER_CONFIG_PATH:-scraper_sources.yml}
+      SEARCH_INTERVAL_HOURS: ${SEARCH_INTERVAL_HOURS:-6}
+      JOB_POSTED_WINDOW_HOURS: ${JOB_POSTED_WINDOW_HOURS:-72}
+      MAX_JOBS_PER_SOURCE: ${MAX_JOBS_PER_SOURCE:-25}
+      PLAYWRIGHT_HEADLESS: ${PLAYWRIGHT_HEADLESS:-true}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+      DASHBOARD_USERNAME: ${DASHBOARD_USERNAME}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD}
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+      - ./scraper_sources.yml:/app/scraper_sources.yml:ro
+
+volumes:
+  postgres_data:

@@ -1,0 +1,14 @@
+apscheduler
+fastapi
+httpx
+jinja2
+openai
+playwright
+psycopg[binary]
+pydantic
+pydantic-settings
+pytest
+python-multipart
+pyyaml
+sqlalchemy
+uvicorn[standard]

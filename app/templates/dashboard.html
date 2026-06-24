@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="hero">
+    <div>
+      <h1>Fresh remote analytics jobs</h1>
+      <p>Showing collected jobs with OpenAI match scores, tailored resumes, recruiter email drafts, and approval-gated apply links.</p>
+    </div>
+    <form method="post" action="/run">
+      <button type="submit">Run search now</button>
+    </form>
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Job title</th>
+          <th>Source</th>
+          <th>Posted</th>
+          <th>Match</th>
+          <th>Tailored resume</th>
+          <th>Recruiter email</th>
+          <th>Apply</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+          <tr>
+            <td>{{ job.company }}</td>
+            <td><a href="/jobs/{{ job.id }}">{{ job.title }}</a></td>
+            <td>{{ job.source }}</td>
+            <td>{{ job.posted_at.strftime("%Y-%m-%d %H:%M UTC") }}</td>
+            <td>
+              {% if job.match_score is not none %}
+                <span class="score">{{ job.match_score }}</span>
+              {% else %}
+                <span class="muted">Pending</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if job.tailored_resume %}
+                <a href="/jobs/{{ job.id }}#resume">View</a>
+              {% else %}
+                <span class="muted">Pending</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if job.recruiter_email_draft %}
+                <a href="/jobs/{{ job.id }}#email">View draft</a>
+              {% elif job.recruiter_email %}
+                <span class="muted">Pending</span>
+              {% else %}
+                <span class="muted">No contact</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if job.application_status.value == "pending_review" %}
+                <a class="button secondary" href="/jobs/{{ job.id }}">Review</a>
+              {% elif job.apply_url %}
+                <a class="button" href="/jobs/{{ job.id }}/apply" target="_blank" rel="noopener">Apply</a>
+              {% else %}
+                <span class="muted">No link</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="empty">No jobs collected yet. Add your master resume and run a search.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
